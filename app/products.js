@@ -1,0 +1,48 @@
+// [file id, name, price in INR, try-on category]. Photos live in /public/garments/<id>.jpg
+const MEN = [
+  ['m01', 'Classic White Crew Tee', 499, 'tops'],
+  ['m02', 'Navy Pique Polo', 899, 'tops'],
+  ['m03', 'Black Oversized Tee', 699, 'tops'],
+  ['m04', 'Olive Henley', 799, 'tops'],
+  ['m05', 'Light Blue Oxford Shirt', 1299, 'tops'],
+  ['m06', 'Red Check Flannel Shirt', 1199, 'tops'],
+  ['m07', 'Beige Linen Shirt', 1399, 'tops'],
+  ['m08', 'Grey Pullover Hoodie', 1499, 'tops'],
+  ['m09', 'Black Zip Hoodie', 1599, 'tops'],
+  ['m10', 'Navy Crewneck Sweater', 1699, 'tops'],
+  ['m11', 'Blue Denim Jacket', 2499, 'tops'],
+  ['m12', 'Black Leather Biker Jacket', 4999, 'tops'],
+  ['m13', 'Beige Bomber Jacket', 2799, 'tops'],
+  ['m14', 'Maroon Cotton Kurta', 1499, 'one-pieces'],
+  ['m15', 'Mustard Sweatshirt', 1199, 'tops'],
+  ['m16', 'Slim Fit Blue Jeans', 1899, 'bottoms'],
+  ['m17', 'Black Slim Jeans', 1899, 'bottoms'],
+  ['m18', 'Khaki Chinos', 1599, 'bottoms'],
+  ['m19', 'Grey Joggers', 999, 'bottoms'],
+  ['m20', 'Olive Cargo Pants', 1799, 'bottoms'],
+];
+const WOMEN = [
+  ['w01', 'White Ruffle Blouse', 1199, 'tops'],
+  ['w02', 'Black Crop Top', 599, 'tops'],
+  ['w03', 'Pink Floral Kurti', 999, 'one-pieces'],
+  ['w04', 'Mustard Anarkali Kurta', 1899, 'one-pieces'],
+  ['w05', 'Red Wrap Dress', 1799, 'one-pieces'],
+  ['w06', 'Navy Polka Dot Dress', 1599, 'one-pieces'],
+  ['w07', 'Floral Summer Sundress', 1499, 'one-pieces'],
+  ['w08', 'Black Bodycon Dress', 1399, 'one-pieces'],
+  ['w09', 'Lavender Hoodie', 1399, 'tops'],
+  ['w10', 'Cream Cable Knit Cardigan', 1799, 'tops'],
+  ['w11', 'Cropped Denim Jacket', 2199, 'tops'],
+  ['w12', 'Striped Breton Top', 899, 'tops'],
+  ['w13', 'Teal Satin Shirt', 1299, 'tops'],
+  ['w14', 'Mint Peplum Top', 799, 'tops'],
+  ['w15', 'Coral Shirt Dress', 1699, 'one-pieces'],
+  ['w16', 'High Waist Skinny Jeans', 1799, 'bottoms'],
+  ['w17', 'Black Pleated Maxi Skirt', 1299, 'bottoms'],
+  ['w18', 'White Palazzo Pants', 999, 'bottoms'],
+  ['w19', 'Beige Wide Leg Trousers', 1499, 'bottoms'],
+  ['w20', 'Green Floral Maxi Skirt', 1199, 'bottoms'],
+];
+const map = g => ([id, name, price, category]) => ({ id, name, price, category, gender: g, img: `/garments/${id}.jpg` });
+export const PRODUCTS = [...MEN.map(map('men')), ...WOMEN.map(map('women'))];
+export const TYPES = { tops: 'Topwear', bottoms: 'Bottomwear', 'one-pieces': 'Dresses & Kurtas' };

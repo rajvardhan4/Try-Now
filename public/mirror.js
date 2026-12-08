@@ -171,12 +171,16 @@
   Mirror.prototype.start = function () {
     var self = this, md = navigator.mediaDevices;
     if (!window.isSecureContext || !md || !md.getUserMedia) return Promise.reject({ name: 'InsecureError' });
-    return md.getUserMedia({ video: { facingMode: 'user', width: { ideal: 960 }, height: { ideal: 720 } }, audio: false })
-      .catch(function (e) { if (e && /Overconstrained|NotReadable|Abort/.test(e.name)) return md.getUserMedia({ video: true, audio: false }); throw e; })
+    var gum = function (c) { return Promise.race([md.getUserMedia(c), new Promise(function (_, no) { setTimeout(function () { no({ name: 'TimeoutError' }); }, 15000); })]); };
+    return gum({ video: { facingMode: 'user', width: { ideal: 960 }, height: { ideal: 720 } }, audio: false })
+      .catch(function (e) { if (e && /Overconstrained|NotReadable|Abort/.test(e.name)) return gum({ video: true, audio: false }); throw e; })
       .then(function (st) {
         if (self.dead) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
         self.stream = st; self.v.srcObject = st;
-        return new Promise(function (ok) { if (self.v.readyState >= 1) ok(); else self.v.onloadedmetadata = ok; }).then(function () { return self.v.play(); });
+        var v = self.v; v.setAttribute('playsinline', ''); v.setAttribute('autoplay', ''); v.muted = true;
+        /* never wait forever: some phones fire no metadata event or keep play() pending */
+        return new Promise(function (ok) { if (v.readyState >= 1) ok(); else { v.onloadedmetadata = ok; setTimeout(ok, 4000); } })
+          .then(function () { var p = v.play(); if (p && p.catch) p.catch(function () {}); });
       })
       .then(function () { if (!self.dead) { self.run = true; self.loop(); } });
   };
@@ -320,7 +324,7 @@
     '.mc-box{background:#fff;color:#111;border-radius:14px;width:min(960px,96vw);max-height:96vh;overflow:auto;padding:14px;display:grid;gap:10px}' +
     '.mc-top{display:flex;justify-content:space-between;align-items:center}.mc-top b{font-size:16px}' +
     '.mc-main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}@media(max-width:700px){.mc-main{grid-template-columns:1fr}}' +
-    '.mc-cam{position:relative;background:#222;border-radius:10px;overflow:hidden;min-height:240px}.mc-cam canvas{width:100%;display:block}.mc-cam video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}' +
+    '.mc-cam{position:relative;background:#222;border-radius:10px;overflow:hidden;min-height:240px}.mc-cam canvas{position:relative;z-index:1;width:100%;display:block}.mc-cam video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);pointer-events:none}' +
     '.mc-tag{position:absolute;top:8px;left:8px;background:#e24b4a;color:#fff;font-size:12px;padding:2px 8px;border-radius:4px}' +
     '.mc-st{position:absolute;bottom:8px;left:8px;right:8px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;padding:5px 8px;border-radius:6px;text-align:center}.mc-st:empty{display:none}' +
     '.mc-strip{display:flex;gap:8px;overflow-x:auto}.mc-strip button{flex:0 0 84px;border:1px solid #ddd;border-radius:8px;background:#fafafa;padding:4px;cursor:pointer;font-size:11px}' +
@@ -360,12 +364,13 @@
         b.appendChild(document.createTextNode(g.name || 'Item')); b.onclick = function () { pick(i); }; strip.appendChild(b);
       });
       function shut() { m.stop(); ov.remove(); }
-      close.onclick = shut;
+      close.onclick = shut; cam.onclick = function () { if (video.paused) video.play().catch(function () {}); };
       function camErr(e) {
         var n = (e && e.name) || '';
         if (n === 'NotAllowedError' || n === 'SecurityError') return 'Camera access is blocked. Click the camera or lock icon in the address bar, allow the camera, then open the mirror again.';
         if (n === 'NotFoundError' || n === 'OverconstrainedError') return 'No camera was found on this device.';
         if (n === 'NotReadableError' || n === 'AbortError') return 'The camera is busy in another app (Zoom, Teams, Camera app). Close it and try again.';
+        if (n === 'TimeoutError') return 'The camera did not start. Allow camera access when asked. If this page is open inside Instagram, WhatsApp or Facebook, open it in Chrome or Safari instead.';
         if (n === 'InsecureError') return 'The camera needs a secure (https://) page.';
         return 'Could not start the camera' + (n || (e && e.message) ? ': ' + n + ' ' + ((e && e.message) || '') : '.');
       }
